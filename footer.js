@@ -263,12 +263,50 @@
   function setupMobileDrawer(nav) {
     if (!nav || nav === document || nav.dataset.mobileDrawerInit) return;
 
+    // The Webflow wordmark is a decorative SVG, including on CTA-only navs.
+    var brand = nav.querySelector(".nav_logo-wrap a.logo.w-nav-brand[href]");
+    if (
+      brand &&
+      (brand.getAttribute("href") === "/" ||
+        (brand.origin === window.location.origin && brand.pathname === "/")) &&
+      !brand.matches("[aria-label], [aria-labelledby], [title]") &&
+      !brand.textContent.trim() &&
+      !brand.querySelector("img[alt]") &&
+      brand.querySelector('.logo-embed svg[aria-hidden="true"]')
+    ) {
+      brand.setAttribute("aria-label", "Nourish home");
+    }
+
     var toggle = nav.querySelector(".toggle-menu-2");
     var drawer = nav.querySelector(".nav_mobile-menu");
     var startedBtn = nav.querySelector("#mobile-nav-getstarted");
     if (!toggle || !drawer) return;
 
     nav.dataset.mobileDrawerInit = "true";
+
+    // Webflow renders the menu toggle as a div. Keep the original element and
+    // its interactions, and pair it with this nav's drawer (variants may coexist).
+    var id = 1;
+    if (!drawer.id) {
+      while (document.getElementById("mobile-menu-" + id)) id++;
+      drawer.id = "mobile-menu-" + id;
+    }
+    if (toggle.tagName !== "BUTTON") {
+      toggle.setAttribute("role", "button");
+      toggle.tabIndex = 0;
+      toggle.addEventListener("keydown", function (event) {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        if (!event.repeat) toggle.click();
+      });
+    }
+    if (!toggle.hasAttribute("aria-label")) toggle.setAttribute("aria-label", "Menu");
+    toggle.setAttribute("aria-controls", drawer.id);
+    toggle.setAttribute("aria-expanded", "false");
+    // The translate animation alone leaves off-screen links in the tab order.
+    drawer.inert = true;
+    var bodyOverflow;
+    var startedWasInert;
 
     var lineTop = toggle.querySelector(".m-line-2");
     var lineMid = toggle.querySelector(".m-line-2-2");
@@ -331,6 +369,12 @@
     }
 
     function openDrawer() {
+      if (!drawer.classList.contains("is-open")) {
+        bodyOverflow = document.body.style.overflow;
+        if (startedBtn) startedWasInert = startedBtn.inert;
+      }
+      drawer.inert = false;
+      toggle.setAttribute("aria-expanded", "true");
       nav.classList.add("is-mobile-drawer-open");
       applyOpenColors();
       drawer.style.transition = "transform 0.4s ease";
@@ -340,21 +384,30 @@
       document.body.style.overflow = "hidden";
       morphToX();
       if (startedBtn) {
+        startedBtn.inert = true;
         startedBtn.style.opacity = "0";
         startedBtn.style.pointerEvents = "none";
       }
     }
 
     function closeDrawer() {
+      if (!drawer.classList.contains("is-open")) return;
+      dragging = false;
+      toggle.setAttribute("aria-expanded", "false");
+      if (drawer.contains(document.activeElement) && isRendered(toggle)) {
+        toggle.focus({ preventScroll: true });
+      }
+      drawer.inert = true;
       drawer.style.transition = "transform 0.4s ease";
       drawer.style.transform = "translateX(100%)";
       drawer.classList.remove("is-open");
       toggle.classList.remove("is-active");
-      document.body.style.overflow = "";
+      document.body.style.overflow = bodyOverflow;
       morphToBurger();
       restoreClosedColors();
       nav.classList.remove("is-mobile-drawer-open");
       if (startedBtn) {
+        startedBtn.inert = startedWasInert;
         startedBtn.style.opacity = "";
         startedBtn.style.pointerEvents = "";
       }
@@ -364,6 +417,34 @@
       event.preventDefault();
       event.stopPropagation();
       drawer.classList.contains("is-open") ? closeDrawer() : openDrawer();
+    });
+
+    // Keep keyboard focus inside the full-screen menu and its close button.
+    nav.addEventListener("keydown", function (event) {
+      if (!drawer.classList.contains("is-open")) return;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeDrawer();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      var controls = drawer.querySelectorAll("a[href], button, input, select, textarea, [tabindex]");
+      var last = toggle;
+      for (var i = controls.length - 1; i >= 0; i--) {
+        var el = controls[i];
+        if (el.tabIndex >= 0 && !el.disabled && !el.closest("[inert]") && isRendered(el)) {
+          last = el;
+          break;
+        }
+      }
+      if (event.shiftKey ? event.target === toggle : event.target === last) {
+        event.preventDefault();
+        (event.shiftKey ? last : toggle).focus();
+      }
+    });
+
+    window.addEventListener("resize", function () {
+      if (drawer.classList.contains("is-open") && !isRendered(toggle)) closeDrawer();
     });
 
     drawer.querySelectorAll("a").forEach(function (link) {
@@ -705,4 +786,34 @@
   // Second pass after full load catches elements that only become rendered
   // once late scripts/sliders finish laying out.
   window.addEventListener("load", initScrollReveals, { once: true });
+})();
+
+// Shared Webflow accessibility repairs. Does not navigate or modify tracking attributes.
+(function () {
+  function enhance() {
+    document.querySelectorAll('iframe.lazyload[data-src]').forEach(function (frame) {
+      if (frame.title.trim() || frame.hasAttribute('aria-label') || frame.hasAttribute('aria-labelledby')) return;
+      if (/^https:\/\/signup\.(?:use)?nourish\.com\/providers\/?(?:[?#]|$)/.test(frame.dataset.src)) {
+        frame.title = 'Nourish dietitian directory';
+      }
+    });
+
+    const names = {
+      '/insurance-dietitians/unitedhealthcare': 'UnitedHealthcare',
+      '/insurance-dietitians/cigna': 'Cigna',
+      '/insurance-dietitians/medicare': 'Medicare',
+      '/insurance-dietitians/blue-cross-blue-shield': 'Blue Cross Blue Shield'
+    };
+    document.querySelectorAll('a[href^="/insurance-dietitians/"] > img.logos_image-2[alt=""]').forEach(function (image) {
+      const link = image.parentElement;
+      if (link.pathname === '/insurance-dietitians/blue-cross-blue-shield' && !image.classList.contains('blue-cross')) return;
+      if (link.children.length === 1 && !link.textContent.trim() && !link.title &&
+          !link.hasAttribute('aria-label') && !link.hasAttribute('aria-labelledby') &&
+          link.origin === location.origin && names[link.pathname]) {
+        link.setAttribute('aria-label', names[link.pathname]);
+      }
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', enhance, {once: true});
+  else enhance();
 })();
