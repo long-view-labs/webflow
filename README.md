@@ -2,6 +2,8 @@
 
 This repository contains JavaScript files for the Nourish Long View Labs Webflow site.
 
+See [fallback/](fallback/) for the standalone page used during a Webflow outage.
+
 ## Release Management
 
 This project includes an automated release management script that handles version bumping, tagging, and GitHub release creation.

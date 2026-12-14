@@ -1,0 +1,62 @@
+.insurance h2 { color: var(--button-orange); }
+.coverage-hero {
+  background: linear-gradient(#0006, #0006), #544f44 url("/assets/coverage.avif") center top / cover;
+  color: white;
+  padding: 144px 0 160px;
+}
+.coverage-hero .wrap {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 40px;
+}
+.coverage-hero p { margin: 20px 0 0; font-size: 22px; }
+.coverage {
+  grid-template-columns: minmax(0, 1fr);
+  border-radius: 24px;
+  padding: 16px;
+  color: #151514;
+}
+.coverage h2 { padding: 8px 8px 12px; font: 500 20px/1.4 Circular, Arial, sans-serif; }
+.coverage input { border-radius: 12px; }
+.coverage .action { margin-top: 8px; -webkit-text-fill-color: white; }
+.guarantee {
+  display: grid;
+  justify-items: center;
+  gap: 32px;
+  padding: 56px 32px;
+  border-radius: 20px;
+}
+.guarantee h2 { display: flex; gap: 12px; align-items: center; }
+.guarantee p {
+  margin: 0;
+  max-width: 620px;
+  padding-left: 34px;
+  background: url("/assets/checkmark.svg") left 2px no-repeat;
+  color: #514e4b;
+}
+.guarantee div a { color: inherit; }
+.faq { margin-top: 32px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.mobile-questions { display: none; }
+.faq li { margin-bottom: 12px; color: #514e4b; }
+@media (max-width: 990px) {
+  .coverage-hero .wrap { grid-template-columns: minmax(0, 1fr); text-align: center; gap: 24px; }
+  .coverage { max-width: 540px; text-align: left; }
+}
+@media (max-width: 767px) {
+  .coverage-hero {
+    padding: 24px 0 200px;
+    background-image: linear-gradient(#0009, #0006 35%, #0005), url("/assets/coverage-mobile.avif");
+    background-position: center;
+  }
+  .coverage-hero .wrap { gap: 16px; }
+  h1 { font-size: 28px; line-height: 30px; }
+  .coverage-hero p { margin-top: 8px; font-size: 16px; line-height: 20px; }
+  .coverage { padding: 12px; gap: 6px; }
+  .coverage h2 { font-size: 16px; line-height: 18px; padding: 4px 8px 8px; }
+  .guarantee { padding: 40px 16px; gap: 24px; }
+  .guarantee h2 { text-align: center; flex-direction: column; }
+  .guarantee p { font-size: 16px; }
+  .mobile-questions { display: block; }
+  .faq { grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 16px; }
+}

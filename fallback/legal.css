@@ -1,0 +1,13 @@
+body {
+  max-width: 48rem;
+  margin: 3rem auto;
+  padding: 0 1.5rem;
+  font: 1rem/1.6 system-ui, sans-serif;
+  color: #252523;
+  overflow-wrap: anywhere;
+}
+h1, h2, h3 { line-height: 1.2; margin-top: 1.5em; }
+a { color: #145747; }
+table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+th, td { border: 1px solid #ccc; padding: .65rem; text-align: left; vertical-align: top; }
+th { background: #f7f6f3; }

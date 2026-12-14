@@ -1,0 +1,85 @@
+{
+  "trailingSlash": false,
+  "rewrites": [
+    {
+      "source": "/privacy",
+      "destination": "/privacy.html"
+    },
+    {
+      "source": "/terms",
+      "destination": "/terms.html"
+    },
+    {
+      "source": "/nondiscrimination-notice",
+      "destination": "/nondiscrimination-notice.html"
+    },
+    {
+      "source": "/notice-of-privacy-practices",
+      "destination": "/notice-of-privacy-practices.html"
+    },
+    {
+      "source": "/terms/jan-2022-terms",
+      "destination": "/jan-2022-terms.html"
+    },
+    {
+      "source": "/does-my-insurance-cover-nutrition",
+      "destination": "/coverage.html"
+    },
+    {
+      "source": "/nourish-consent",
+      "destination": "/nourish-consent.html"
+    },
+    {
+      "source": "/nourish-communication-policy",
+      "destination": "/nourish-communication-policy.html"
+    },
+    {
+      "source": "/provider-referral-terms-and-conditions",
+      "destination": "/provider-referral-terms-and-conditions.html"
+    },
+    {
+      "source": "/responsible-disclosure-program",
+      "destination": "/responsible-disclosure-program.html"
+    },
+    {
+      "source": "/privacy/july-2025-privacy-policy",
+      "destination": "/july-2025-privacy-policy.html"
+    },
+    {
+      "source": "/refer",
+      "destination": "/refer.html"
+    },
+    {
+      "source": "/find-a-provider",
+      "destination": "/find-a-provider.html"
+    },
+    {
+      "source": "/faq",
+      "destination": "/faq.html"
+    },
+    {
+      "source": "/insurance-dietitians/:slug",
+      "destination": "/coverage.html"
+    },
+    {
+      "source": "/providers/:slug",
+      "destination": "/find-a-provider.html"
+    },
+    {
+      "source": "/dietitians/:slug",
+      "destination": "/find-a-provider.html"
+    },
+    {
+      "source": "/faq/:slug",
+      "destination": "/faq.html"
+    },
+    {
+      "source": "/faq-categories/:slug",
+      "destination": "/faq.html"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
