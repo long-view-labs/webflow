@@ -1,23 +1,36 @@
-# Nourish outage fallback
+# Nourish Webflow fallback
 
-This static site keeps signup available during a Webflow outage. The [failover plan](https://app.notion.com/p/432cc837c1d0807c9399fdd7f593927d) covers hosting, DNS and recovery. Use this directory as the project root. No build step is needed.
+During a Webflow outage, patients can use this site to check coverage, find a dietitian and sign up as long as the signup app is available.
 
-## Routing and attribution
+**This is a December 2026 snapshot of nourish.com.** We don’t plan to keep it in sync with day-to-day changes in Webflow. Update it manually when a change affects patient access, consent or the accuracy of legal disclosures. Examples include a new signup URL or revised privacy terms.
 
-The routes in `vercel.json` take precedence over the homepage catch-all. Carrier links open the coverage page. Known carriers prefill the form in memory. Unrecognized carriers leave the field blank. The referral and directory pages forward visitors to the app and signup site. FAQ links open the homepage questions. Every fallback page includes `noindex`. Keep that directive out of the primary site.
+## Scope
 
-Both landing pages use `assets/signup.js` for signup and carrier selection. Only campaign parameters from `assets/attribution.js` pass through redirects. Session storage retains them for 30 minutes of inactivity in the same tab. A new campaign replaces them. An external visit without campaign parameters clears them.
+| Area | Included | Left out |
+| --- | --- | --- |
+| Patient pages | Homepage and Am I Covered, including patient stories, Trustpilot reviews, the Nourish Guarantee and FAQs | Blog, full Help Center, careers and separate pages for each condition, location or insurer |
+| Signup | Name, date of birth and carrier selection, with a backup carrier list if the API is down | Eligibility checks and booking stay in the signup app |
+| Finding care | Featured dietitians, ratings, state and insurance filters, and links to the directory and referral app | Full provider profiles, directory results and referral forms |
+| Privacy and analytics | Ten legal and policy documents, Your Privacy Choices, OneTrust, RudderStack and campaign attribution | Statsig experiments and automatic policy updates |
 
-## Local checks
+## How it works
 
-With the repository's Playwright dependency and Chromium installed, run `node --test fallback/fallback.test.cjs` from the repository root. The tests intercept browser requests, including signup and analytics. They simulate the routing rules. Use synthetic inputs only.
+The pages are written directly in HTML with shared CSS and plain JavaScript. We serve fonts and images locally so the pages can load without Webflow.
 
-Loopback previews use the OneTrust test configuration so the banner can remember a dismissal across pages. Other hosts use the published configuration. The site requests the carrier list from the app. RudderStack loads eagerly on `nourish.com` and `www.nourish.com` only. Before testing delivery on a staging subdomain, add the agreed hostname to the allowlist in `assets/analytics.js` and confirm its OneTrust configuration. Verify consent, event delivery, carrier API access and deep links on the deployed test host.
+- `vercel.json` routes insurance links to Am I Covered and FAQ links to the homepage questions. Unrecognized paths serve the homepage.
+- `assets/signup.js` preselects known carriers and adds patient details only to the final navigation to signup. Keep those details out of link attributes and analytics events.
+- `assets/attribution.js` stores campaign parameters in the current tab and clears them after 30 minutes of inactivity. Only allowed campaign parameters pass through redirects.
 
-## Maintenance
+## Deployment and failover
 
-The ten legal and policy documents were checked against production on December 13, 2026. Refresh them when the published documents change. Compare rendered text, links, lists and table cells, including the privacy policy table. The guarantee and FAQs are snapshots from December 13, 2026.
+We’ll deploy `fallback/` as the root of a separate Vercel project. Choose the **Other** framework preset and leave the build command blank. Each page includes `noindex` because the site is temporary.
 
-The featured dietitian ratings are a snapshot of the Nourish homepage from December 12, 2026. Check each rating against the published profile when refreshing the fallback.
+Deploying the project leaves live traffic on Webflow. The [failover plan](https://app.notion.com/p/432cc837c1d0807c9399fdd7f593927d) covers DNS changes and switching back after recovery.
 
-Keep consent and tracking in sync with `global-head.html`, the published site's RudderStack snippet and the event properties in `global.js`. Compare payer IDs, exclusions and signup parameters with `hero-filter-search.js`. Only the final signup navigation receives the entered patient details. Keep them out of link attributes and event payloads.
+## Verification
+
+Run `node --test fallback/fallback.test.cjs` from the repository root with Playwright and Chromium installed. The tests simulate Vercel routing and intercept external requests. Use synthetic patient data only.
+
+On staging, verify deep links, carrier loading, signup, consent and event delivery. Local previews use OneTrust’s test configuration. Other hosts use the published configuration. RudderStack loads only on `nourish.com` and `www.nourish.com` unless you add the staging hostname to `assets/analytics.js`.
+
+The ten legal documents matched production on December 13, 2026. When refreshing them, compare rendered text, links, lists and table cells.
