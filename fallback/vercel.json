@@ -1,85 +1,128 @@
 {
-  "trailingSlash": false,
-  "rewrites": [
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "routes": [
     {
-      "source": "/privacy",
-      "destination": "/privacy.html"
+      "src": "/.*",
+      "has": [
+        {
+          "type": "host",
+          "value": {
+            "ninc": [
+              "nourish.com",
+              "www.nourish.com"
+            ]
+          }
+        }
+      ],
+      "headers": {
+        "X-Robots-Tag": "noindex"
+      },
+      "continue": true
     },
     {
-      "source": "/terms",
-      "destination": "/terms.html"
+      "src": "/(assets/[^/]+|legal\\.css|robots\\.txt)$",
+      "dest": "/$1"
     },
     {
-      "source": "/nondiscrimination-notice",
-      "destination": "/nondiscrimination-notice.html"
+      "src": "/sitemap\\.xml/?$",
+      "status": 503,
+      "headers": {
+        "Retry-After": "3600",
+        "Cache-Control": "no-store"
+      }
     },
     {
-      "source": "/notice-of-privacy-practices",
-      "destination": "/notice-of-privacy-practices.html"
+      "src": "/$",
+      "dest": "/index.html"
     },
     {
-      "source": "/terms/jan-2022-terms",
-      "destination": "/jan-2022-terms.html"
+      "src": "/privacy/?$",
+      "dest": "/privacy.html"
     },
     {
-      "source": "/does-my-insurance-cover-nutrition",
-      "destination": "/coverage.html"
+      "src": "/terms/?$",
+      "dest": "/terms.html"
     },
     {
-      "source": "/nourish-consent",
-      "destination": "/nourish-consent.html"
+      "src": "/nondiscrimination-notice/?$",
+      "dest": "/nondiscrimination-notice.html"
     },
     {
-      "source": "/nourish-communication-policy",
-      "destination": "/nourish-communication-policy.html"
+      "src": "/notice-of-privacy-practices/?$",
+      "dest": "/notice-of-privacy-practices.html"
     },
     {
-      "source": "/provider-referral-terms-and-conditions",
-      "destination": "/provider-referral-terms-and-conditions.html"
+      "src": "/terms/jan-2022-terms/?$",
+      "dest": "/jan-2022-terms.html"
     },
     {
-      "source": "/responsible-disclosure-program",
-      "destination": "/responsible-disclosure-program.html"
+      "src": "/does-my-insurance-cover-nutrition/?$",
+      "dest": "/coverage.html"
     },
     {
-      "source": "/privacy/july-2025-privacy-policy",
-      "destination": "/july-2025-privacy-policy.html"
+      "src": "/nourish-consent/?$",
+      "dest": "/nourish-consent.html"
     },
     {
-      "source": "/refer",
-      "destination": "/refer.html"
+      "src": "/nourish-communication-policy/?$",
+      "dest": "/nourish-communication-policy.html"
     },
     {
-      "source": "/find-a-provider",
-      "destination": "/find-a-provider.html"
+      "src": "/provider-referral-terms-and-conditions/?$",
+      "dest": "/provider-referral-terms-and-conditions.html"
     },
     {
-      "source": "/faq",
-      "destination": "/faq.html"
+      "src": "/responsible-disclosure-program/?$",
+      "dest": "/responsible-disclosure-program.html"
     },
     {
-      "source": "/insurance-dietitians/:slug",
-      "destination": "/coverage.html"
+      "src": "/privacy/july-2025-privacy-policy/?$",
+      "dest": "/july-2025-privacy-policy.html"
     },
     {
-      "source": "/providers/:slug",
-      "destination": "/find-a-provider.html"
+      "src": "/insurance-dietitians/[^/]+/?$",
+      "dest": "/coverage.html",
+      "status": 503,
+      "headers": {
+        "Retry-After": "3600",
+        "Cache-Control": "no-store"
+      }
     },
     {
-      "source": "/dietitians/:slug",
-      "destination": "/find-a-provider.html"
+      "src": "/(?:(?:providers|dietitians)/[^/]+|find-a-provider)/?$",
+      "dest": "/find-a-provider.html",
+      "status": 503,
+      "headers": {
+        "Retry-After": "3600",
+        "Cache-Control": "no-store"
+      }
     },
     {
-      "source": "/faq/:slug",
-      "destination": "/faq.html"
+      "src": "/refer/?$",
+      "dest": "/refer.html",
+      "status": 503,
+      "headers": {
+        "Retry-After": "3600",
+        "Cache-Control": "no-store"
+      }
     },
     {
-      "source": "/faq-categories/:slug",
-      "destination": "/faq.html"
+      "src": "/(?:faq|faq/[^/]+|faq-categories/[^/]+)/?$",
+      "dest": "/faq.html",
+      "status": 503,
+      "headers": {
+        "Retry-After": "3600",
+        "Cache-Control": "no-store"
+      }
     },
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
+      "src": "/.*",
+      "dest": "/index.html",
+      "status": 503,
+      "headers": {
+        "Retry-After": "3600",
+        "Cache-Control": "no-store"
+      }
     }
   ]
 }

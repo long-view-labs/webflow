@@ -2,7 +2,79 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const path = require("node:path");
 const { chromium } = require("playwright");
-const { rewrites } = require("./vercel.json");
+const fs = require("node:fs");
+const { routes } = require("./vercel.json");
+
+// Simulate the subset of Vercel routes used here. Check the deployed responses separately.
+function responseFor(host, pathname) {
+  const headers = {};
+  for (const rule of routes) {
+    const pattern = new RegExp("^" + rule.src);
+    if (!pattern.test(pathname)) continue;
+    if (rule.has?.some(condition => condition.value.ninc.includes(host))) continue;
+    Object.assign(headers, rule.headers);
+    if (rule.continue) continue;
+    if (!rule.dest) return { status: rule.status, headers };
+    const file = pathname.replace(pattern, rule.dest);
+    return { status: rule.status ?? 200, headers, path: path.join(__dirname, file) };
+  }
+  assert.fail("No route for " + pathname);
+}
+
+const legalPaths = [
+  "/privacy", "/terms", "/nondiscrimination-notice", "/notice-of-privacy-practices",
+  "/terms/jan-2022-terms", "/nourish-consent", "/nourish-communication-policy",
+  "/provider-referral-terms-and-conditions", "/responsible-disclosure-program",
+  "/privacy/july-2025-privacy-policy",
+];
+
+test("only the two production hosts omit noindex", () => {
+  for (const host of ["nourish.com", "www.nourish.com", "fallback.vercel.app", "staging.nourish.com", "localhost"]) {
+    const production = host === "nourish.com" || host === "www.nourish.com";
+    for (const url of ["/", "/does-my-insurance-cover-nutrition", ...legalPaths]) {
+      const response = responseFor(host, url);
+      assert.equal(response.status, 200);
+      assert.equal(response.headers["X-Robots-Tag"], production ? undefined : "noindex");
+      const html = fs.readFileSync(response.path, "utf8");
+      assert.ok(html.includes(`<link rel="canonical" href="https://www.nourish.com${url}">`), url);
+    }
+  }
+  for (const file of fs.readdirSync(__dirname).filter(file => file.endsWith(".html"))) {
+    assert.doesNotMatch(fs.readFileSync(path.join(__dirname, file), "utf8"), /noindex/i);
+  }
+});
+
+test("crawlers and browsers can fetch static files during failover", () => {
+  const assets = fs.readdirSync(path.join(__dirname, "assets")).map(file => "/assets/" + file);
+  for (const url of ["/robots.txt", "/legal.css", ...assets]) {
+    const response = responseFor("www.nourish.com", url);
+    assert.equal(response.status, 200);
+    assert.equal(response.path, path.join(__dirname, url));
+    assert.ok(fs.existsSync(response.path));
+  }
+});
+
+test("the sitemap returns a temporary error without serving the homepage", () => {
+  const response = responseFor("www.nourish.com", "/sitemap.xml");
+  assert.equal(response.status, 503);
+  assert.equal(response.headers["Retry-After"], "3600");
+  assert.equal(response.headers["Cache-Control"], "no-store");
+  assert.equal(response.path, undefined);
+  assert.doesNotMatch(fs.readFileSync(path.join(__dirname, "robots.txt"), "utf8"), /^Sitemap:/im);
+});
+
+test("temporary replacements signal an outage and remain usable", () => {
+  for (const url of ["/blog/post", "/conditions/diabetes", "/insurance-dietitians/cigna",
+    "/faq/question", "/faq-categories/billing", "/providers/example", "/dietitians/example",
+    "/find-a-provider", "/refer", "/faq", "/other/privacy"]) {
+    const response = responseFor("www.nourish.com", url);
+    assert.equal(response.status, 503, url);
+    assert.equal(response.headers["Retry-After"], "3600");
+    assert.equal(response.headers["Cache-Control"], "no-store");
+    assert.equal(response.headers["X-Robots-Tag"], undefined);
+    assert.ok(fs.existsSync(response.path));
+  }
+});
 
 test("fallback signup and navigation with all requests intercepted", async t => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
@@ -27,10 +99,7 @@ test("fallback signup and navigation with all requests intercepted", async t => 
         if (blockTracking && ["/assets/analytics.js", "/assets/attribution.js"].includes(url.pathname)) {
           return route.abort();
         }
-        const rule = rewrites.find(r => r.source === url.pathname ||
-          (r.source.endsWith("/:slug") && new RegExp("^" + r.source.replace(":slug", "[^/]+") + "$").test(url.pathname))) || rewrites.at(-1);
-        const file = /^\/(assets\/|legal\.css$)/.test(url.pathname) ? url.pathname : rule.destination;
-        return route.fulfill({ path: path.join(__dirname, file) });
+        return route.fulfill(responseFor(host, url.pathname));
       }
       if (url.hostname === "app.nourish.com" && url.pathname === "/api/payers") {
         if (offline) return route.abort();
@@ -411,7 +480,7 @@ test("fallback signup and navigation with all requests intercepted", async t => 
     const start = await navigate(page, ".start");
     assert.equal(start.searchParams.get("utm_source"), "test");
     assert.equal(await page.getAttribute(".actions > .login", "href"), "https://app.nourish.com/");
-    for (const { source } of rewrites.filter(rule => !["/index.html", "/coverage.html", "/refer.html", "/find-a-provider.html", "/faq.html"].includes(rule.destination))) {
+    for (const source of legalPaths) {
       await page.goto("https://www.nourish.com" + source);
       assert.equal(await page.locator("main h1").count(), 1);
       assert.equal(await page.locator(".coverage").count(), 0);
@@ -478,7 +547,10 @@ test("fallback signup and navigation with all requests intercepted", async t => 
   await t.test("the retired contact route falls back to the homepage and FAQ links reach the questions", async () => {
     const page = await visit({ entry: coveragePath, width: 390 });
     assert.equal(await page.locator('a[href="/contact-us"]').count(), 0);
-    await page.goto("https://www.nourish.com/contact-us");
+    const response = await page.goto("https://www.nourish.com/contact-us");
+    assert.equal(response.status(), 503);
+    assert.equal(response.headers()["retry-after"], "3600");
+    assert.equal((await navigate(page, ".action")).hostname, "signup.nourish.com");
     assert.equal(await page.locator(".hero").count(), 1);
     assert.equal(await page.locator('a[href="/contact-us"]').count(), 0);
     await page.goto("https://www.nourish.com/faq", { waitUntil: "commit" });
@@ -503,7 +575,7 @@ test("fallback signup and navigation with all requests intercepted", async t => 
     await page.getByRole("button", { name: "See less", exact: true }).click();
     assert.deepEqual(await questions.allTextContents(), initial);
     assert.equal(await page.locator("#faq details[open]").count(), 0);
-    assert.equal(await page.locator('meta[name="robots"]').getAttribute("content"), "noindex");
+    assert.equal(await page.locator('meta[name="robots"]').count(), 0);
   });
 
   await t.test("carrier links preselect insurance without tracking scripts", async () => {

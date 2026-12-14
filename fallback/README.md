@@ -23,13 +23,28 @@ The pages are written directly in HTML with shared CSS and plain JavaScript. We 
 
 ## Deployment and failover
 
-We’ll deploy `fallback/` as the root of a separate Vercel project. Choose the **Other** framework preset and leave the build command blank. Each page includes `noindex` because the site is temporary.
+We’ll deploy `fallback/` as the root of a separate Vercel project. Choose the **Other** framework preset and leave the build command blank.
 
 Deploying the project leaves live traffic on Webflow. The [failover plan](https://app.notion.com/p/432cc837c1d0807c9399fdd7f593927d) covers DNS changes and switching back after recovery.
+
+## Search indexing during an outage
+
+`vercel.json` adds `X-Robots-Tag: noindex` on every host except `www.nourish.com` and `nourish.com`. Keep that rule out of the HTML so it doesn’t follow the site onto the production domains during failover.
+
+| Request | Response |
+| --- | --- |
+| Homepage, Am I Covered and the ten legal documents | `200` with a canonical link to the corresponding URL on `www.nourish.com` |
+| Static assets and `robots.txt` | `200` with the requested file |
+| `/sitemap.xml` | `503` with `Retry-After: 3600` and `Cache-Control: no-store`. Webflow serves the sitemap again after recovery. |
+| Other paths, including insurer, provider, referral and FAQ links | `503` with `Retry-After: 3600` and `Cache-Control: no-store`. Visitors still get the coverage form, a page that redirects them or the homepage. |
+
+[Google recommends limiting 503 responses to short outages](https://developers.google.com/search/docs/crawling-indexing/pause-online-business). Restore Webflow as soon as it recovers.
 
 ## Verification
 
 Run `node --test fallback/fallback.test.cjs` from the repository root with Playwright and Chromium installed. The tests simulate Vercel routing and intercept external requests. Use synthetic patient data only.
+
+Before switching DNS, verify the deployed [Vercel routes](https://vercel.com/docs/project-configuration/vercel-json#routes). Check the response headers on the preview hostname and both production hostnames using a DNS override. Confirm that an unsupported URL returns the fallback HTML with a `503` and that signup works from that page. Check that `/robots.txt` and the scripts return `200` and `/sitemap.xml` returns `503`.
 
 On staging, verify deep links, carrier loading, signup, consent and event delivery. Local previews use OneTrust’s test configuration. Other hosts use the published configuration. RudderStack loads only on `nourish.com` and `www.nourish.com` unless you add the staging hostname to `assets/analytics.js`.
 
