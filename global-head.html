@@ -1,27 +1,20 @@
+<meta name="google-site-verification" content="_GDjv2BdCyEBrbPdrxmJ4dw7r7PFq1WhUcf1DEF0Mq8" />
+
 <!-- Early connection setup for the CDNs every page pulls from -->
 <link rel="preconnect" href="https://cdn.prod.website-files.com" />
 <link rel="preconnect" href="https://cdn.prod.website-files.com" crossorigin />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" />
 <link rel="preconnect" href="https://cdn.cookielaw.org" />
-
-<!-- OneTrust Cookies Consent Notice start for nourish.com
-     Production domains load the published script (data-domain-script =
-     <id>). The Webflow staging domain (*.webflow.io) loads the OneTrust
-     TEST script (<id>-test) so banner/config changes can be QA'd on staging
-     before they are published in OneTrust. The id is chosen at runtime
-     from the hostname, so one head snippet serves both environments. -->
+<!-- OneTrust Cookies Consent Notice start for nourish.com -->
+<script
+  src="https://cdn.cookielaw.org/scripttemplates/otSDKStub.js"
+  type="text/javascript"
+  charset="UTF-8"
+  data-domain-script="019e6eb7-ce82-700d-ab43-3a3e0ff71ffc"
+  defer
+></script>
 <script type="text/javascript">
   function OptanonWrapper() {}
-  (function () {
-    var id = "019e6eb7-ce82-700d-ab43-3a3e0ff71ffc";
-    if (/\.webflow\.io$/i.test(window.location.hostname)) id += "-test";
-    var s = document.createElement("script");
-    s.src = "https://cdn.cookielaw.org/scripttemplates/otSDKStub.js";
-    s.type = "text/javascript";
-    s.charset = "UTF-8";
-    s.setAttribute("data-domain-script", id);
-    document.head.appendChild(s);
-  })();
 </script>
 <!-- OneTrust Cookies Consent Notice end for nourish.com -->
 
@@ -70,29 +63,24 @@
 ></script>
 <link
   rel="preload"
-  href="https://cdn.prod.website-files.com/699ce714348d0db6b6640eaf/6a371b4d5768bfb372ac285a_CircularXXSub-Regular.woff2"
+  href="https://cdn.prod.website-files.com/699ce714348d0db6b6640eaf/6af2fbb4b19b2695221aa321_CircularXXSub-Regular-Lite.woff2"
   as="font"
   type="font/woff2"
   crossorigin
 />
 <link
   rel="preload"
-  href="https://cdn.prod.website-files.com/699ce714348d0db6b6640eaf/6a371af3fbce730b4b0f91b4_CircularXXSub-Book.woff2"
+  href="https://cdn.prod.website-files.com/699ce714348d0db6b6640eaf/6af2fbb4ea3b552e5da708f8_CircularXXSub-Book-Lite.woff2"
   as="font"
   type="font/woff2"
   crossorigin
 />
 <link
   rel="preload"
-  href="https://cdn.prod.website-files.com/699ce714348d0db6b6640eaf/6a371bb98573a340a27bd4fa_CircularXXSub-Medium.woff2"
+  href="https://cdn.prod.website-files.com/699ce714348d0db6b6640eaf/6af2fbb41ab0949b63060734_CircularXXSub-Medium-Lite.woff2"
   as="font"
   type="font/woff2"
   crossorigin
-/>
-
-<meta
-  name="google-site-verification"
-  content="_GDjv2BdCyEBrbPdrxmJ4dw7r7PFq1WhUcf1DEF0Mq8"
 />
 
 <meta property="og:site_name" content="Nourish" />
@@ -147,6 +135,15 @@
 <style id="ot-banner-clearance">@media (min-width: 992px){#onetrust-banner-sdk{width: min(560px, 44vw) !important;max-width: none !important}body:has(.header36_component, .condition-hero_component, .padding-section-landing) #onetrust-banner-sdk{left: auto !important;right: 1em !important}}@media (max-width: 479px){.hero-2col_padding:not(.cc-filter){padding-top: 80px}.calc-form_component:has(.f-form-radio-wrapper){row-gap: 8px}.calc-form_component:has(.f-form-radio-wrapper) .insurance-heading{font-size: 28px;line-height: 30px;margin-top: 24px;margin-bottom: 8px}.calc-form_component:has(.f-form-radio-wrapper) .show-tablet{display: none}.calc-form_component:has(.f-form-radio-wrapper) .insurance-header_image-wrapper{padding-top: 0}.calc-form_component:has(.f-form-radio-wrapper) .quiz_component{padding-top: 12px;padding-bottom: 12px}.calc-form_component:has(.f-form-radio-wrapper) .f-progress-wrapper-copy-element{margin-bottom: 8px}.calc-form_component:has(.f-form-radio-wrapper) .u-mb-1{margin-bottom: 8px}.calc-form_component .f-form-radio-wrapper{row-gap: 8px;margin-bottom: 12px}.calc-form_component .f-radio-butn-field-1{padding-top: 10px;padding-bottom: 10px}.quiz-form_component .spacer-medium:where(:not(.cc-quiz)){display: none}.padding-section-medium:where(:not(.cc-quiz)):has(.quiz-form_component){padding-top: 8px}}</style>
 <script>
   document.addEventListener("DOMContentLoaded", function () {
-    document.querySelectorAll('.section_header36 input[placeholder^="Date of birth"], .hero-2col_padding.cc-filter input[placeholder^="Date of birth"]').forEach(function (i) { i.placeholder = "Date of birth"; });
+    var desktop = window.matchMedia("(min-width: 992px)");
+    function updateDatePlaceholders() {
+      document.querySelectorAll('input[placeholder^="Date of birth"]').forEach(function (input) {
+        var homepageDesktopRow = desktop.matches && input.closest(".ms-input-wrap.cc-row");
+        input.placeholder = homepageDesktopRow ? "Date of birth" : "Date of birth (MM/DD/YYYY)";
+      });
+    }
+    updateDatePlaceholders();
+    desktop.addEventListener("change", updateDatePlaceholders);
   });
 </script>
+<style id="nav-mobile-caret">.nav_mobile-menu .w-dropdown-toggle .icon-embed-custom-9{transition:transform .2s ease}.nav_mobile-menu .w-dropdown-toggle.w--open .icon-embed-custom-9{transform:rotate(180deg)}</style>
