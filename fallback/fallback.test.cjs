@@ -212,10 +212,30 @@ test("fallback signup and navigation with all requests intercepted", async t => 
     assert(clicks.every(e => e[2].page_path === coveragePath));
   });
 
+  await t.test("typed birthdays use the landing page's local year and calendar limits", async () => {
+    const page = await visit({ preview: true });
+    await page.clock.setFixedTime(new Date(2026, 5, 15));
+    for (const [typed, expected] of [
+      ["01012026", "01/01/2025"],
+      ["12312027", "12/31/2025"],
+      ["01021900", "01/02/1900"],
+      ["01011875", "01/01/1876"],
+      ["02312000", "02/29/2000"],
+      ["00002000", "01/01/2000"],
+      ["13322000", "12/31/2000"],
+      ["02292028", "02/28/2025"],
+    ]) {
+      await page.fill("#dob", typed);
+      assert.equal(await page.inputValue("#dob"), expected);
+    }
+    const dest = await navigate(page, ".action");
+    assert.equal(dest.searchParams.get("patientBirthday"), "2025-02-28");
+  });
+
   await t.test("coverage preview validates DOB and supports keyboard signup without analytics", async () => {
     const page = await visit({ preview: true, entry: coveragePath });
     assert.equal(await page.evaluate(() => typeof window.rudderanalytics), "undefined");
-    await page.fill("#dob", "02312000");
+    await page.fill("#dob", "022920");
     await page.click(".action");
     assert.equal(await page.locator("#dob").evaluate(e => e.validity.valid), false);
     await page.fill("#dob", "01022000");
@@ -267,7 +287,7 @@ test("fallback signup and navigation with all requests intercepted", async t => 
   await t.test("local carrier list works if the payer API and tracking fail", async () => {
     const page = await visit({ width: 320, offline: true });
     await page.evaluate(() => { window.rudderanalytics.track = () => { throw Error("Unavailable"); }; });
-    await page.fill("#dob", "02312000");
+    await page.fill("#dob", "022920");
     await page.click(".action");
     assert.equal(await page.locator("#dob").evaluate(e => e.validity.valid), false);
     await page.fill("#dob", "");
@@ -484,6 +504,19 @@ test("fallback signup and navigation with all requests intercepted", async t => 
     assert.deepEqual(await questions.allTextContents(), initial);
     assert.equal(await page.locator("#faq details[open]").count(), 0);
     assert.equal(await page.locator('meta[name="robots"]').getAttribute("content"), "noindex");
+  });
+
+  await t.test("carrier links preselect insurance without tracking scripts", async () => {
+    for (const [entry, carrier, id] of [
+      ["/insurance-dietitians/cigna", "Cigna", "3"],
+      ["/?insurance=Sample%20Health", "Sample Health", "912"],
+    ]) {
+      const page = await visit({ entry, blockTracking: true, offline: id === "3" });
+      await page.waitForFunction(name => document.querySelector("#payer").value === name, carrier);
+      assert.equal(new URL(page.url()).pathname, entry.startsWith("/insurance-") ? coveragePath : "/");
+      assert.equal(new URL(page.url()).search, "");
+      assert.equal((await navigate(page, ".action")).searchParams.get("nourishPayerId"), id);
+    }
   });
 
   await t.test("blocked analytics and attribution scripts leave the coverage form usable", async () => {

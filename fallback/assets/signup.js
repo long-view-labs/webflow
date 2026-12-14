@@ -250,12 +250,30 @@ async function loadCarriers() {
   }
 }
 
+// Match the typed date limits in Webflow's formatDOBInput.
+function formatBirthday(value) {
+  const digits = value.replace(/\D/g, "").slice(0, 8);
+  const clamp = (part, min, max) => String(Math.max(min, Math.min(max, Number(part)))).padStart(part.length, "0");
+  let month = digits.slice(0, 2);
+  let day = digits.slice(2, 4);
+  let year = digits.slice(4);
+  if (month.length === 2) month = clamp(month, 1, 12);
+  if (year.length === 4) {
+    const currentYear = new Date().getFullYear();
+    year = clamp(year, currentYear - 150, currentYear - 1);
+  }
+  if (day.length === 2) {
+    const lastDay = year.length === 4 ? new Date(Number(year), Number(month), 0).getDate() : 31;
+    day = clamp(day, 1, lastDay);
+  }
+  return [month, day, year].filter(Boolean).join("/");
+}
+
 dob.addEventListener("focus", () => { dob.placeholder = "MM/DD/YYYY"; });
 dob.addEventListener("blur", () => { dob.placeholder = "Date of birth"; });
 dob.addEventListener("input", () => {
   dob.setCustomValidity("");
-  const digits = dob.value.replace(/\D/g, "").slice(0, 8);
-  dob.value = [digits.slice(0, 2), digits.slice(2, 4), digits.slice(4)].filter(Boolean).join("/");
+  dob.value = formatBirthday(dob.value);
 });
 
 function addCarrierPrefill(destination, input) {
@@ -277,9 +295,7 @@ function continueSignup(event) {
   event.preventDefault();
   const [month, day, year] = dob.value.split("/");
   const birthday = year + "-" + month + "-" + day;
-  const date = new Date(birthday + "T00:00:00Z");
-  if (dob.value && (Number.isNaN(date.getTime()) || date > new Date() ||
-      date.toISOString().slice(0, 10) !== birthday)) {
+  if (dob.value && (dob.value.length !== 10 || formatBirthday(dob.value) !== dob.value)) {
     dob.setCustomValidity("Enter a valid date of birth in MM/DD/YYYY format.");
     dob.reportValidity();
     return;
