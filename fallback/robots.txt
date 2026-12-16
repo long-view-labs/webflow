@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /provider-reviews/
+Disallow: /*page=
+Content-Signal: search=yes, ai-input=yes, ai-train=yes

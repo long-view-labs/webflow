@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Refer a patient | Nourish</title>
+  <noscript><meta http-equiv="refresh" content="0;url=https://app.nourish.com/classic/patient-referral"></noscript>
+</head>
+<body>
+  <main><a href="https://app.nourish.com/classic/patient-referral">Refer a patient</a></main>
+  <script src="/assets/attribution.js"></script>
+  <script>
+    const destination = new URL(document.querySelector("main a").href);
+    if (typeof attribution !== "undefined") destination.search = attribution.toString();
+    location.replace(destination.href);
+  </script>
+</body>
+</html>

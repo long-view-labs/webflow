@@ -1,0 +1,128 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "routes": [
+    {
+      "src": "/.*",
+      "has": [
+        {
+          "type": "host",
+          "value": {
+            "ninc": [
+              "nourish.com",
+              "www.nourish.com"
+            ]
+          }
+        }
+      ],
+      "headers": {
+        "X-Robots-Tag": "noindex"
+      },
+      "continue": true
+    },
+    {
+      "src": "/(assets/[^/]+|legal\\.css|robots\\.txt)$",
+      "dest": "/$1"
+    },
+    {
+      "src": "/sitemap\\.xml/?$",
+      "status": 503,
+      "headers": {
+        "Retry-After": "3600",
+        "Cache-Control": "no-store"
+      }
+    },
+    {
+      "src": "/$",
+      "dest": "/index.html"
+    },
+    {
+      "src": "/privacy/?$",
+      "dest": "/privacy.html"
+    },
+    {
+      "src": "/terms/?$",
+      "dest": "/terms.html"
+    },
+    {
+      "src": "/nondiscrimination-notice/?$",
+      "dest": "/nondiscrimination-notice.html"
+    },
+    {
+      "src": "/notice-of-privacy-practices/?$",
+      "dest": "/notice-of-privacy-practices.html"
+    },
+    {
+      "src": "/terms/jan-2022-terms/?$",
+      "dest": "/jan-2022-terms.html"
+    },
+    {
+      "src": "/does-my-insurance-cover-nutrition/?$",
+      "dest": "/coverage.html"
+    },
+    {
+      "src": "/nourish-consent/?$",
+      "dest": "/nourish-consent.html"
+    },
+    {
+      "src": "/nourish-communication-policy/?$",
+      "dest": "/nourish-communication-policy.html"
+    },
+    {
+      "src": "/provider-referral-terms-and-conditions/?$",
+      "dest": "/provider-referral-terms-and-conditions.html"
+    },
+    {
+      "src": "/responsible-disclosure-program/?$",
+      "dest": "/responsible-disclosure-program.html"
+    },
+    {
+      "src": "/privacy/july-2025-privacy-policy/?$",
+      "dest": "/july-2025-privacy-policy.html"
+    },
+    {
+      "src": "/insurance-dietitians/[^/]+/?$",
+      "dest": "/coverage.html",
+      "status": 503,
+      "headers": {
+        "Retry-After": "3600",
+        "Cache-Control": "no-store"
+      }
+    },
+    {
+      "src": "/(?:(?:providers|dietitians)/[^/]+|find-a-provider)/?$",
+      "dest": "/find-a-provider.html",
+      "status": 503,
+      "headers": {
+        "Retry-After": "3600",
+        "Cache-Control": "no-store"
+      }
+    },
+    {
+      "src": "/refer/?$",
+      "dest": "/refer.html",
+      "status": 503,
+      "headers": {
+        "Retry-After": "3600",
+        "Cache-Control": "no-store"
+      }
+    },
+    {
+      "src": "/(?:faq|faq/[^/]+|faq-categories/[^/]+)/?$",
+      "dest": "/faq.html",
+      "status": 503,
+      "headers": {
+        "Retry-After": "3600",
+        "Cache-Control": "no-store"
+      }
+    },
+    {
+      "src": "/.*",
+      "dest": "/index.html",
+      "status": 503,
+      "headers": {
+        "Retry-After": "3600",
+        "Cache-Control": "no-store"
+      }
+    }
+  ]
+}
