@@ -370,6 +370,23 @@
       link.addEventListener("click", closeDrawer);
     });
 
+    // If the window is widened past the hamburger breakpoint while the drawer
+    // is open, the hamburger disappears and the drawer would stay stuck under
+    // the desktop nav with the page scroll locked. Close it instantly instead.
+    function closeIfDesktop() {
+      if (!drawer.classList.contains("is-open")) return;
+      if (window.getComputedStyle(toggle).display !== "none") return;
+      closeDrawer();
+      drawer.style.transition = "none";
+      window.requestAnimationFrame(function () {
+        window.requestAnimationFrame(function () {
+          drawer.style.transition = "transform 0.4s ease";
+        });
+      });
+    }
+
+    window.addEventListener("resize", closeIfDesktop);
+
     var startX = 0;
     var currentX = 0;
     var dragging = false;

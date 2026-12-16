@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.623.19] - 2026-12-14
+
+Close the mobile nav drawer when the window is widened past the hamburger breakpoint. If the drawer was open and the browser was resized to desktop width, the hamburger disappeared but the drawer stayed open under the desktop nav, with page scrolling still locked and the drawer's open colors left on the nav. footer.js now closes it instantly on resize once the hamburger is hidden, restoring scroll and the nav's colors. Opening and closing at mobile widths is unchanged. global-footer.html pins footer.js to v2.623.19; global.js stays at v2.623.17.
+
 ## [2.623.18] - 2026-11-11
 
 Add condition-lp-split.js: 50/50 utm_term split tests for the heart health, diabetes and PCOS landing pages, built the same way as the weight concerns test. Visitors whose utm_term is on a family's keyword list (86 exact terms in ten groups) are bucketed once per family; the variant arm goes straight from the control URL to /landing-pages/{family}/{group} before first paint with the full query string kept, the control arm stays. Both arms send Experiment Viewed with experiment_name (lp-heart-health-utm-v1, lp-diabetes-utm-v1, lp-pcos-utm-v1), variation, landing_page, keyword_group and utm_term. Missing or unlisted terms stay on, or return to, the standard page without assignment or exposure. landing-page-head.html loads the script synchronously after weight-concerns-split.js; condition-lp-variant-footer.html is the stub for the ten variant pages. weight-concerns-split.js and its buckets are unchanged. QA: ?lp_split=variant|control|reset, ?lp_split_debug=1|dry.
